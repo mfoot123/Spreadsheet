@@ -92,7 +92,7 @@ namespace SpreadsheetEngine
         /// <param name="e">TThe data contained in the Cell_PropertyChanged event call.</param>
         public void Cell_PropertyChanged(object sender, PropertyChangedEventArgs e)
         {
-            #nullable enable
+#nullable enable
             Cell? cell = sender as InstantiatedCell;
 
             // Check if sender is null
@@ -129,34 +129,6 @@ namespace SpreadsheetEngine
             }
 
             this.CellPropertyChanged?.Invoke(sender, e);
-        }
-
-        /// <summary>
-        /// Demo function for the cell class.
-        /// </summary>
-        public void Demo()
-        {
-            var rand = new Random();
-
-            // set the text in about 50 random cells to a text string
-            for (int i = 0; i < 50; i++)
-            {
-                int randomRow = rand.Next(0, 50); // Adjusted to 50 rows
-                int randomCol = rand.Next(0, 26); // Adjusted to 26 columns
-                this.cells[randomCol, randomRow].Settext("Hello World!");
-            }
-
-            for (int i = 0; i < this.rowCount; i++)
-            {
-                // This is cell B#”
-                this.cells[1, i].Settext("This is cell B" + (i + 1));
-            }
-
-            // set the text in every cell in column A to “=B#”
-            for (int i = 0; i < this.rowCount; i++)
-            {
-                this.cells[0, i].Settext("=B" + (i + 1));
-            }
         }
     }
 }

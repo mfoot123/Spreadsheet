@@ -1,11 +1,10 @@
-﻿// NUnit 3 tests
-// See documentation : https://github.com/nunit/docs/wiki/NUnit-Documentation
-
-namespace HW4.Tests
+namespace SpreadsheetTests
 {
-    using System.Globalization;
     using NUnit.Framework;
     using SpreadsheetEngine;
+    using System;
+    using System.Globalization;
+    using System.Linq.Expressions;
 
     [TestFixture]
     public class TestClass
