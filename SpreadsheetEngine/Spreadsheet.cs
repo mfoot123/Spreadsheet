@@ -22,6 +22,45 @@ namespace SpreadsheetEngine
         private int columnCount;
         private int rowCount;
 
+        private static Spreadsheet instance;
+
+        /// <summary>
+        /// Gets the singleton instance of the Spreadsheet.
+        /// If it doesn't exist yet, it will be automatically created.
+        /// </summary>
+        public static Spreadsheet GetInstance()
+        {
+            if (instance == null)
+            {
+                CreateInstance();
+            }
+
+            return instance;
+        }
+
+        /// <summary>
+        /// Creates a new Spreadsheet instance with default size (e.g. 50 rows × 26 columns).
+        /// </summary>
+        private static void CreateInstance()
+        {
+            instance = new Spreadsheet(50, 26);
+        }
+
+        /// <summary>
+        /// Creates the singleton instance, if not already created.
+        /// </summary>
+        /// <param name="row">Number of rows.</param>
+        /// <param name="col">Number of columns.</param>
+        public static Spreadsheet CreateInstance(int row, int col)
+        {
+            if (instance == null)
+            {
+                instance = new Spreadsheet(row, col);
+            }
+
+            return instance;
+        }
+
         /// <summary>
         /// Initializes a new instance of the <see cref="Spreadsheet"/> class.
         /// </summary>
@@ -103,27 +142,27 @@ namespace SpreadsheetEngine
 
             if (e.PropertyName == "TextChanged")
             {
-                string newText = cell.Gettext();
+                string newText = cell.GetText();
 
                 if (newText != null)
                 {
-                    var targetCell = this.GetCell(cell.GetrowIndex(), cell.GetcolIndex());
+                    var targetCell = this.GetCell(cell.RowIndex, cell.ColumnIndex);
                     if (targetCell != null)
                     {
-                        targetCell.Settext(newText);
+                        targetCell.SetText(newText);
                     }
                 }
             }
             else if (e.PropertyName == "ValueChanged")
             {
-                var sourceCell = this.GetCell(cell.GetcolIndex(), cell.GetrowIndex());
+                var sourceCell = this.GetCell(cell.RowIndex, cell.ColumnIndex);
                 if (sourceCell != null)
                 {
-                    string text = sourceCell.Gettext();
-                    var targetCell = this.GetCell(cell.GetrowIndex(), cell.GetcolIndex());
+                    string text = sourceCell.GetText();
+                    var targetCell = this.GetCell(cell.RowIndex, cell.ColumnIndex);
                     if (targetCell != null)
                     {
-                        targetCell.Settext(text);
+                        targetCell.SetText(text);
                     }
                 }
             }

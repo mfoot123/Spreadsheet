@@ -22,7 +22,6 @@ namespace SpreadsheetEngine
         /// </summary>
         public VariableNode()
         {
-            this.VarName = string.Empty;
         }
 
         /// <summary>
@@ -33,7 +32,7 @@ namespace SpreadsheetEngine
         /// <summary>
         /// Gets or sets our VarName value.
         /// </summary>
-        public string VarName { get; set; }
+        public string VarName { get; set; } = string.Empty;
 
         /// <summary>
         /// We evaluate our node value.

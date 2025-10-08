@@ -18,24 +18,20 @@ namespace SpreadsheetEngine
     /// </summary>
     public abstract class Cell : INotifyPropertyChanged
     {
-        /// <summary>
-        /// value string that equates to formulas.
-        /// </summary>
-        // style cop wanted me to change this to Value from value as well as make it private
-#pragma warning disable SA1401 // Fields should be private
-        protected internal string Value = string.Empty;
-#pragma warning restore SA1401 // Fields should be private
+        public event PropertyChangedEventHandler PropertyChanged = (sender, e) => { };
+
+        public string Value { get; set; } = string.Empty;
 
         /// <summary>
         /// represents the actual text that’s typed into the cell.
         /// </summary>
         // the feild is private so I have suppressed it
 #pragma warning disable SA1401 // Fields should be private
-        private protected string text = string.Empty;
+        private protected string Text = "";
 #pragma warning restore SA1401 // Fields should be private
 
-        private readonly int rowIndex;
-        private readonly int columnIndex;
+        public int RowIndex { get; }
+        public int ColumnIndex { get; }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Cell"/> class.
@@ -44,64 +40,34 @@ namespace SpreadsheetEngine
         /// <param name="columnIndex"> Index for the column our cell is currently.</param>
         public Cell(int rowIndex, int columnIndex)
         {
-            this.columnIndex = columnIndex;
-            this.rowIndex = rowIndex;
-        }
-
-        /// <inheritdoc/>
-        public event PropertyChangedEventHandler PropertyChanged = (sender, e) => { };
-
-        /// <summary>
-        /// GetcolIndex method.
-        /// </summary>
-        /// <returns>Column Index.</returns>
-        public int GetcolIndex()
-        {
-            return this.columnIndex;
-        }
-
-        /// <summary>
-        /// GetrowIndex method.
-        /// </summary>
-        /// <returns>Row Index.</returns>
-        public int GetrowIndex()
-        {
-            return this.rowIndex;
+            this.RowIndex = rowIndex;
+            this.ColumnIndex = columnIndex;
         }
 
         /// <summary>
         /// GetText method.
         /// </summary>
         /// <returns>String text.</returns>
-        public string Gettext()
+        public string GetText()
         {
-            if(string.IsNullOrEmpty(this.text))
+            if (string.IsNullOrEmpty(this.Text))
             {
                 return string.Empty;
             }
             else
             {
-                return this.text;
+                return this.Text;
             }
-        }
-
-        /// <summary>
-        /// GetValue method.
-        /// </summary>
-        /// <returns>String value.</returns>
-        public string Getvalue()
-        {
-            return this.Value;
         }
 
         /// <summary>
         /// Our Settext method.
         /// </summary>
         /// <param name="text">Accepts String text.</param>
-        public void Settext(string text)
+        public void SetText(string text)
         {
             // If the text is being set to the exact same text then just ignore it
-            if (this.text == text)
+            if (this.Text == text)
             {
                 return;
             }
@@ -109,7 +75,7 @@ namespace SpreadsheetEngine
             // represents the “evaluated” value of the cell
             else if (text.Substring(0, 1) == "=")
             {
-                this.Value = text;
+                EvaluateFormula(text);
                 this.PropertyChanged(this, new PropertyChangedEventArgs("ValueChanged"));
             }
 
@@ -123,7 +89,25 @@ namespace SpreadsheetEngine
                 this.PropertyChanged(this, new PropertyChangedEventArgs("TextChanged"));
             }
 
-            this.text = text;
+            this.Text = text;
+        }
+
+        /// <summary>
+        /// The passed in cell object's Text field begins with an '=', indicating it is
+        /// a formula. This function evaluats that formula.
+        /// </summary>
+        /// <param name="cell"></param>
+        private void EvaluateFormula(string text)
+        {
+            try
+            {
+                ExpressionTree expTree = new ExpressionTree(text.Substring(1));
+                this.Value = expTree.Evaluate().ToString();
+            }
+            catch
+            {
+                throw;       // propagate error up
+            }
         }
     }
 }

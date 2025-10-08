@@ -14,10 +14,10 @@ namespace SpreadsheetTests
         public void TestCellA1()
         {
             // Input String to A1 cell
-            sheet.GetCell(0, 0).Settext("Hello World!");
+            sheet.GetCell(0, 0).SetText("Hello World!");
 
             // Compare Value
-            Assert.That(sheet.GetCell(0, 0).Gettext(), Is.EqualTo("Hello World!"));
+            Assert.That(sheet.GetCell(0, 0).GetText(), Is.EqualTo("Hello World!"));
         }
 
 
@@ -29,20 +29,20 @@ namespace SpreadsheetTests
             int col = rand.Next(0, 26);
             int row = rand.Next(0, 50);
             // set the text of the randomly selected cell
-            sheet.GetCell(col, row).Settext("Randomly Selected!");
+            sheet.GetCell(col, row).SetText("Randomly Selected!");
             // compare
-            Assert.That(sheet.GetCell(col, row).Gettext(), Is.EqualTo("Randomly Selected!"));
+            Assert.That(sheet.GetCell(col, row).GetText(), Is.EqualTo("Randomly Selected!"));
         }
 
         [Test]
         public void TestCellBlank()
         {
             // Input String to A1 cell
-            sheet.GetCell(0, 0).Settext("Hello World!");
-            sheet.GetCell(0, 0).Settext(" ");
+            sheet.GetCell(0, 0).SetText("Hello World!");
+            sheet.GetCell(0, 0).SetText(" ");
 
             // Compare Value
-            Assert.That(sheet.GetCell(0, 0).Gettext(), Is.EqualTo(" "));
+            Assert.That(sheet.GetCell(0, 0).GetText(), Is.EqualTo(" "));
         }
 
         [Test]

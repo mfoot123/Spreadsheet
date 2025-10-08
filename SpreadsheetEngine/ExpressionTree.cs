@@ -9,6 +9,7 @@ namespace SpreadsheetEngine
     using System;
     using System.Collections.Generic;
     using System.Globalization;
+    using System.Linq;
 
     /// <summary>
     /// Our expression tree class.
@@ -16,7 +17,7 @@ namespace SpreadsheetEngine
     public class ExpressionTree
     {
         private string expression;
-        private OperatorNode root;
+        private Node root;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ExpressionTree"/> class.
@@ -113,7 +114,7 @@ namespace SpreadsheetEngine
         /// </summary>
         /// <param name="expression">Our expression we need to evaluate.</param>
         /// <returns>Returns an OperatorNode.</returns>
-        private OperatorNode ParseExpression(string expression)
+        private Node ParseExpression(string expression)
         {
             // remove spaces from expression
             expression = expression.Replace(" ", string.Empty);
@@ -152,10 +153,9 @@ namespace SpreadsheetEngine
                     }
                 }
 
-                // if the char is a letter
                 else if (char.IsLetter(c))
                 {
-                    // get the entire variable
+                    // Get the entire variable (e.g., "A1", "B23")
                     string variableName = c.ToString();
                     while (i + 1 < expression.Length && (char.IsLetter(expression[i + 1]) || char.IsDigit(expression[i + 1])))
                     {
@@ -163,8 +163,30 @@ namespace SpreadsheetEngine
                         i++;
                     }
 
-                    // push a variableNode to the stack
-                    operands.Push(new VariableNode { VarName = variableName });
+                    int column = char.ToUpper(variableName[0]) - 'A';
+                    int row = 0;
+
+                    // Extract numeric part after the letter(s)
+                    string numberPart = new string(variableName.SkipWhile(char.IsLetter).ToArray());
+                    if (int.TryParse(numberPart, out int parsedRow))
+                    {
+                        // spreadsheet is 0 indexed
+                        row = parsedRow - 1;
+                    }
+
+                    Cell cell = Spreadsheet.GetInstance().GetCell(row, column);
+
+                    double value = 0;
+                    if (cell != null)
+                    {
+                        double.TryParse(cell.Value, out value);
+                    }
+
+                    operands.Push(new VariableNode
+                    {
+                        VarName = variableName,
+                        VarValue = value,
+                    });
                 }
 
                 // if char is an opening parenthesis
@@ -211,13 +233,13 @@ namespace SpreadsheetEngine
                 this.ProcessOperator(operands, operators.Pop());
             }
 
-            if (operands.Count != 1 || !(operands.Peek() is OperatorNode))
+            if (operands.Count != 1)
             {
                 throw new ApplicationException("Invalid expression");
             }
 
             // return the root
-            return (OperatorNode)operands.Peek();
+            return operands.Peek();
         }
 
         /// <summary>

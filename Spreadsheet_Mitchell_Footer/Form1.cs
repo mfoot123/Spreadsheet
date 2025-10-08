@@ -29,9 +29,7 @@ namespace Spreadsheet_Mitchell_Footer
         /// </summary>
         public Form1()
         {
-            // initilaize a 50 row, 26 col spreadsheet
-            this.sheet = new SpreadsheetEngine.Spreadsheet(50, 26);
-
+            this.sheet = Spreadsheet.GetInstance();
             this.InitializeComponent();
             this.InitializeDataGrid();
         }
@@ -82,9 +80,9 @@ namespace Spreadsheet_Mitchell_Footer
 
             if (e.PropertyName == "TextChanged" || e.PropertyName == "ValueChanged")
             {
-                int row = cell.GetrowIndex();
-                int col = cell.GetcolIndex();
-                this.dataGridView1[col, row].Value = cell.Getvalue();
+                int row = cell.RowIndex;
+                int col = cell.ColumnIndex;
+                this.dataGridView1[col, row].Value = cell.Value;
             }
         }
 
@@ -99,7 +97,7 @@ namespace Spreadsheet_Mitchell_Footer
             int row = e.RowIndex;
             int col = e.ColumnIndex;
 
-            this.sheet.GetCell(row, col).Settext(this.dataGridView1[col, row].Value.ToString());
+            this.sheet.GetCell(row, col).SetText(this.dataGridView1[col, row].Value.ToString());
         }
     }
 }
